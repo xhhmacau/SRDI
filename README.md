@@ -1,12 +1,17 @@
 # Running the model
 
-Datasets - METR-LA, SOLAR, TRAFFIC, ECG. This code provides a running example with all components on [MTGNN](https://github.com/nnzhan/MTGNN) model (we acknowledge the authors of the work).
+This repository implements [Shift-Resilient Diffusive Imputation for Variable Subset Forecasting](https://doi.org/10.1145/3774904.3792511) (SRDI, WWW 2026) 
 
 ## Requirements
 
-The model is implemented using Python3 with dependencies specified in requirements.txt
+The code uses Python, PyTorch, and NumPy. We tested it with Python 3.13 and PyTorch 2.8.0 on Linux with CUDA 12.8. 
 
-Meta learning framework using [learn2learn](https://github.com/learnables/learn2learn).
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+python3 -m pip install -r requirements.txt
+```
 
 ## Data Preparation
 
@@ -43,16 +48,23 @@ Here
 
 ## Training
 
+Use `run.py` to train and evaluate SRDI on ECG5000. The following example uses MTGNN as the backbone.
+
+```bash
+python3 run.py --backbone MTGNN
 ```
-python train_multi_step.py --data ./data/{0} --model_name {1} --device cuda:0 --expid {2} --epochs 100 --batch_size 64 --runs 10 --random_node_idx_split_runs 100 --lower_limit_random_node_selections 15 --upper_limit_random_node_selections 15 --step_size1 {3} --mask_remaining 
+
+We also provide four example Bash scripts, one for each backbone.
+
+| Backbone | Command |
+| --- | --- |
+| MTGNN | `bash scripts/ECG5000/MTGNN.sh` |
+| ASTGCN | `bash scripts/ECG5000/ASTGCN.sh` |
+| MSTGCN | `bash scripts/ECG5000/MSTGCN.sh` |
+| T-GCN | `bash scripts/ECG5000/TGCN.sh` |
+
+Each script contains the full configuration for one run with seed 101. To select a GPU, set `CUDA_VISIBLE_DEVICES` before the command.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 bash scripts/ECG5000/MTGNN.sh
 ```
-
-Here,
-{0} - refers to the dataset directory: ./data/{ECG/TRAFFIC/METR-LA/SOLAR}
-{1} - refers to the model name
-{2} - refers to the manually assigned "ID" of the experiment
-{3} - step_size1 is 2500 for METR-LA and SOLAR, 400 for ECG, 1000 for TRAFFIC
-
-## Note
-
-If there are multiple CUDAs, please manually change the CUDA device in model. py, main_madel. py, diff_madel. py
